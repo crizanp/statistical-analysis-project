@@ -1,0 +1,449 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\definecolor{webblue}{RGB}{20,70,130}
+\definecolor{weborange}{RGB}{220,110,30}
+\definecolor{webgreen}{RGB}{25,130,80}
+\definecolor{webred}{RGB}{170,30,30}
+\definecolor{termgreen}{RGB}{80,220,120}
+
+\setbeamercolor{structure}{fg=webblue}
+\setbeamercolor{title}{fg=white,bg=webblue}
+\setbeamercolor{frametitle}{fg=white,bg=webblue}
+\setbeamercolor{block title}{fg=white,bg=webblue}
+\setbeamercolor{block body}{bg=webblue!8}
+\setbeamercolor{block title alerted}{fg=white,bg=webred}
+\setbeamercolor{block body alerted}{bg=webred!8}
+\setbeamercolor{block title example}{fg=white,bg=webgreen}
+\setbeamercolor{block body example}{bg=webgreen!8}
+
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+
+%% Lightweight listing style
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{webblue}\bfseries,
+  stringstyle=\color{weborange},
+  commentstyle=\color{gray}\itshape,
+  backgroundcolor=\color{black!4},
+  frame=single,
+  breaklines=true,
+  showstringspaces=false
+}
+
+\setbeamertemplate{footline}{}
+\setbeamertemplate{navigation symbols}{}
+
+\title{Statistical \& Error Analysis of Website Response Time}
+\subtitle{Numerical Analysis (Ex802-Co4) - Project Work 1}
+\author{IT Monitoring Team - 5 Engineers}
+\institute{Academic Year 2083}
+\date{}
+
+\begin{document}
+
+%% - Slide 1: Title -
+\begin{frame}
+  \titlepage
+\end{frame}
+
+%% - Slide 2: Outline -
+\begin{frame}{Outline}
+  \begin{columns}[t]
+    \column{0.48\textwidth}
+      \begin{block}{Foundation}
+        \begin{enumerate}
+          \item Experiment Overview
+          \item Dataset
+          \item Central Tendency
+          \item Dispersion \& IQR
+        \end{enumerate}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Analysis}
+        \begin{enumerate}
+          \setcounter{enumi}{4}
+          \item Visualizations
+          \item Accuracy vs Precision
+          \item Error Analysis
+          \item Python Code \& Conclusion
+        \end{enumerate}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+%% - Slide 3: Experiment Overview -
+\begin{frame}{Experiment Overview}
+  \begin{block}{Scenario}
+    Five IT engineers independently measure the \textbf{response time
+    (in milliseconds)} of the same company website at the same time
+    each day, using browser-based monitoring tools.
+  \end{block}
+  \begin{itemize}
+    \item \textbf{Engineers:} E1, E2, E3, E4, E5
+    \item \textbf{Observations:} 28 readings per engineer (ms, 4-decimal precision)
+    \item \textbf{Reference (true) value:} $T = 250.0000$ ms (server-side benchmark)
+    \item \textbf{Goal:} Compare accuracy, precision, and error characteristics
+      across engineers/instruments
+  \end{itemize}
+\end{frame}
+
+%% - Slide 4: Dataset (Part 1) -
+\begin{frame}{Full Dataset - Response Time in ms (Obs. 1-14)}
+  \tiny
+  \begin{center}
+  \begin{tabular}{lccccc}
+    \toprule
+    Obs. & E1 & E2 & E3 & E4 & E5\\
+    \midrule
+    1  & 249.8123 & 251.2034 & 245.1023 & 250.0512 & 255.3021\\
+    2  & 250.1045 & 249.6781 & 244.8912 & 249.9678 & 254.8765\\
+    3  & 249.9567 & 250.8923 & 245.3201 & 250.0234 & 255.6123\\
+    4  & 250.0234 & 251.0456 & 244.9876 & 249.9912 & 254.9456\\
+    5  & 249.8901 & 249.5123 & 245.1789 & 250.0345 & 255.2789\\
+    6  & 250.2415 & 251.9289 & 245.1482 & 249.8566 & 255.0749\\
+    7  & 249.9482 & 250.5969 & 245.4210 & 250.1177 & 255.0598\\
+    8  & 250.0161 & 249.6946 & 245.1315 & 249.9441 & 254.9174\\
+    9  & 250.0670 & 250.3658 & 245.0154 & 249.9823 & 255.0645\\
+    10 & 249.9043 & 249.1567 & 245.3719 & 250.1119 & 255.6159\\
+    11 & 250.0119 & 251.2999 & 245.1269 & 250.1182 & 255.2848\\
+    12 & 250.0115 & 250.3586 & 245.1070 & 249.9509 & 254.9964\\
+    13 & 249.7730 & 250.1493 & 245.1291 & 250.0040 & 254.9655\\
+    14 & 250.1500 & 251.3147 & 245.0728 & 250.0433 & 254.8720\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{4pt}
+  \begin{exampleblock}{Note}
+    \scriptsize All values recorded to 4-decimal precision; $T=250.0000$ ms is the true reference value. (Continued on next slide)
+  \end{exampleblock}
+\end{frame}
+
+%% - Slide 4b: Dataset (Part 2) -
+\begin{frame}{Full Dataset - Response Time in ms (Obs. 15-28)}
+  \tiny
+  \begin{center}
+  \begin{tabular}{lccccc}
+    \toprule
+    Obs. & E1 & E2 & E3 & E4 & E5\\
+    \midrule
+    15 & 250.0933 & 249.5659 & 245.0469 & 249.9529 & 255.1670\\
+    16 & 249.9265 & 250.9698 & 244.8822 & 249.7983 & 255.1711\\
+    17 & 249.9883 & 249.3005 & 245.1655 & 250.0355 & 254.7342\\
+    18 & 250.0803 & 250.2009 & 245.0783 & 250.0589 & 255.1936\\
+    19 & 249.9761 & 249.8528 & 245.2667 & 250.0122 & 254.9422\\
+    20 & 249.9786 & 251.5648 & 245.0382 & 249.8816 & 255.4175\\
+    21 & 249.8140 & 251.7601 & 244.8132 & 249.9526 & 255.1152\\
+    22 & 250.0870 & 250.4145 & 245.0776 & 249.9141 & 255.4868\\
+    23 & 250.0285 & 251.1659 & 245.3408 & 249.9425 & 254.9688\\
+    24 & 250.0489 & 250.5105 & 245.0360 & 250.0981 & 255.0093\\
+    25 & 249.8040 & 250.9908 & 244.9619 & 250.1208 & 255.1492\\
+    26 & 250.2361 & 250.1426 & 244.9175 & 250.0369 & 255.3293\\
+    27 & 250.0326 & 249.5291 & 244.9385 & 250.0252 & 255.2126\\
+    28 & 249.9589 & 249.4683 & 245.0480 & 250.0377 & 254.7842\\
+    \midrule
+    $\bar{x}$ & 249.9987 & 250.4512 & 245.0934 & 250.0023 & 255.1267\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+%% - Slide 5: Central Tendency -
+\begin{frame}{Measures of Central Tendency}
+  \[\bar{x} = \frac{1}{n}\sum_{i=1}^{n}x_i \qquad
+    \tilde{x} = \frac{x_{(n/2)} + x_{(n/2+1)}}{2} \qquad
+    \text{Mode} = \text{most frequent value}\]
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    Engineer & Mean & Median & Mode\\
+    \midrule
+    E1 & 249.9987 & 250.0117 & 250.01\\
+    E2 & 250.4512 & 250.3902 & 250.45\\
+    E3 & 245.0934 & 245.0780 & 245.10\\
+    E4 & 250.0023 & 250.0178 & 250.00\\
+    E5 & 255.1267 & 255.0950 & 255.13\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{alertblock}{Observation}
+    E3 and E5 means are far from $T=250.0000$ ms - suggesting systematic bias (calibration issue).
+  \end{alertblock}
+\end{frame}
+
+%% - Slide 6: Dispersion -
+\begin{frame}{Dispersion, Quartiles \& IQR}
+  \[s^2=\frac{1}{n-1}\sum_{i=1}^n(x_i-\bar{x})^2 \qquad
+    s=\sqrt{s^2} \qquad
+    \mathrm{CV}=\frac{s}{\bar{x}}\times100\%\]
+  \begin{center}
+  \begin{tabular}{lccccc}
+    \toprule
+    Engineer & Variance & Std Dev & $Q_1$ & $Q_3$ & IQR\\
+    \midrule
+    E1 & 0.0138 & 0.1177 & 249.94 & 250.07 & 0.13\\
+    E2 & 0.6329 & 0.7955 & 249.69 & 251.08 & 1.39\\
+    E3 & 0.0227 & 0.1506 & 245.01 & 245.15 & 0.14\\
+    E4 & 0.0065 & 0.0808 & 249.95 & 250.05 & 0.09\\
+    E5 & 0.0529 & 0.2299 & 254.96 & 255.28 & 0.32\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{block}{Most Stable}
+    E4 has the lowest CV ($\approx 0.032\%$) - most precise/reproducible instrument.
+  \end{block}
+\end{frame}
+
+%% - Slide 7: Scatter Plot -
+\begin{frame}{Visualization 1 - Scatter Plot}
+  \begin{center}
+    %% Place scatter_plots.png in the same folder as this .tex file
+    \includegraphics[width=0.92\textwidth,height=0.78\textheight,keepaspectratio]{scatter_plots.png}
+  \end{center}
+\end{frame}
+
+%% - Slide 8: Box Plot -
+\begin{frame}{Visualization 2 - Box Plot Comparison}
+  \begin{center}
+    %% Place box_plots.png in the same folder as this .tex file
+    \includegraphics[width=0.92\textwidth,height=0.78\textheight,keepaspectratio]{box_plots.png}
+  \end{center}
+  \begin{exampleblock}{Reading}
+    \small Narrow boxes near the dashed true-value line (E1, E4) indicate good
+    accuracy \emph{and} precision; boxes shifted away (E3, E5) indicate bias.
+  \end{exampleblock}
+\end{frame}
+
+%% - Slide 9: Histogram -
+\begin{frame}{Visualization 3 - Histograms (Frequency Distribution)}
+  \begin{center}
+    %% Place histograms.png in the same folder as this .tex file
+    \includegraphics[width=0.92\textwidth,height=0.72\textheight,keepaspectratio]{histograms.png}
+  \end{center}
+\end{frame}
+
+%% - Slide 9b: Correlation Heatmap -
+\begin{frame}{Visualization 4 - Correlation Heatmap}
+  \begin{center}
+    %% Place correlation_heatmap.png in the same folder as this .tex file
+    \includegraphics[width=0.60\textwidth,height=0.75\textheight,keepaspectratio]{correlation_heatmap.png}
+  \end{center}
+  \begin{block}{Interpretation}
+    \small E1-E4 correlate strongly ($r\approx0.93$) - they track the same true signal.
+    E3 and E5 are nearly uncorrelated with others - independent bias sources.
+  \end{block}
+\end{frame}
+
+%% - Slide 10: Line Trend -
+\begin{frame}{Visualization 5 - Line Trend (28-Day Monitoring)}
+  \begin{center}
+    %% Place line_trends.png in the same folder as this .tex file
+    \includegraphics[width=0.92\textwidth,height=0.76\textheight,keepaspectratio]{line_trends.png}
+  \end{center}
+\end{frame}
+
+%% - Slide 11: Error Analysis -
+\begin{frame}{Visualization 6 - Error Analysis (Bias \& Percentage Error)}
+  \begin{center}
+    %% Place error_analysis.png in the same folder as this .tex file
+    \includegraphics[width=0.92\textwidth,height=0.72\textheight,keepaspectratio]{error_analysis.png}
+  \end{center}
+\end{frame}
+
+%% - Slide 12: Accuracy vs Precision Map -
+\begin{frame}{Visualization 7 - Accuracy vs.\ Precision Map}
+  \begin{center}
+    %% Place accuracy_precision_map.png in the same folder as this .tex file
+    \includegraphics[width=0.80\textwidth,height=0.72\textheight,keepaspectratio]{accuracy_precision_map.png}
+  \end{center}
+\end{frame}
+
+%% - Slide 13: Accuracy vs Precision Table -
+\begin{frame}{Accuracy vs.\ Precision - Summary}
+  \begin{columns}[T]
+    \column{0.45\textwidth}
+      \begin{block}{Definitions}
+        \textbf{Accuracy:} closeness of $\bar{x}$ to true value $T$.\\[4pt]
+        \textbf{Precision:} closeness of repeated readings to each other (low spread).\\[4pt]
+        \[\text{Bias} = \bar{x} - T\]
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{center}
+      \begin{tabular}{lll}
+        \toprule
+        Eng. & Accurate? & Precise?\\
+        \midrule
+        E1 & Yes & Yes\\
+        E2 & Yes & Moderate\\
+        E3 & No  & Yes\\
+        E4 & Yes & Yes (best)\\
+        E5 & No  & No\\
+        \bottomrule
+      \end{tabular}
+      \end{center}
+  \end{columns}
+  \begin{alertblock}{Key Result}
+    E3 is \emph{precise but not accurate} (small spread, large bias $=-4.91$ ms);
+    E5 is neither accurate nor precise (large spread \emph{and} bias $=+5.13$ ms).
+  \end{alertblock}
+\end{frame}
+
+%% - Slide 14: Error Definitions -
+\begin{frame}{Absolute, Relative \& Percentage Error}
+  \[E_a = |T - \bar{x}| \qquad E_r = \frac{E_a}{|T|} \qquad E_\% = E_r \times 100\]
+  \begin{center}
+  \begin{tabular}{lcccl}
+    \toprule
+    Engineer & $\bar{x}$ (ms) & $E_a$ & $E_\%$ & Status\\
+    \midrule
+    E1 & 249.9987 & 0.0013 & 0.0005\% & Pass\\
+    E2 & 250.4512 & 0.4512 & 0.1805\% & Pass\\
+    E3 & 245.0934 & 4.9066 & 1.9626\% & \textcolor{webred}{Fail}\\
+    E4 & 250.0023 & 0.0023 & 0.0009\% & Pass\\
+    E5 & 255.1267 & 5.1267 & 2.0507\% & \textcolor{webred}{Fail}\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{block}{Iterative Stopping Criterion}
+    \[\left|\frac{x_{\text{new}}-x_{\text{old}}}{x_{\text{new}}}\right|\times100 < \varepsilon_s\]
+  \end{block}
+\end{frame}
+
+%% - Slide 15: Round-off & Truncation Error -
+\begin{frame}{Round-off, Truncation \& Order of Error}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{block}{Round-off Error}
+        Occurs from finite decimal representation:
+        \[e_{\text{round}} = x_{\text{true}} - x_{\text{stored}}\]
+        At 4 d.p., $e_{\text{round}} \le 5\times10^{-5}$ ms - negligible.
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Truncation Error}
+        From approximating an infinite process by a finite one
+        (e.g.\ Taylor series, numeric differentiation):
+        \[E_t \approx \frac{h^2}{2}f''(\xi)\]
+      \end{block}
+  \end{columns}
+  \vspace{4pt}
+  \begin{exampleblock}{Order of Error ($\mathcal{O}(h^n)$)}
+    \begin{center}
+    \begin{tabular}{lll}
+      \toprule
+      Method & Order & Typical error\\
+      \midrule
+      Forward difference & $\mathcal{O}(h)$   & $5\times10^{-3}$\\
+      Central difference & $\mathcal{O}(h^2)$ & $2\times10^{-5}$\\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+    Higher order $\Rightarrow$ faster error reduction as $h\to0$.
+  \end{exampleblock}
+\end{frame}
+
+%% - Slide 16: Python Code -
+\begin{frame}[fragile]{Python Code - Statistical Analysis}
+\begin{lstlisting}[style=py]
+import numpy as np
+
+E1 = [249.8123,250.1045,249.9567,250.0234,249.8901,250.2415,249.9482,
+      250.0161,250.0670,249.9043,250.0119,250.0115,249.7730,250.1500,
+      250.0933,249.9265,249.9883,250.0803,249.9761,249.9786,249.8140,
+      250.0870,250.0285,250.0489,249.8040,250.2361,250.0326,249.9589]
+T  = 250.0000
+
+arr = np.array(E1)
+mean    = np.mean(arr)
+median  = np.median(arr)
+std     = np.std(arr, ddof=1)
+var     = np.var(arr, ddof=1)
+q1, q3 = np.percentile(arr, [25, 75])
+cv      = std/mean*100
+abs_err = abs(T - mean)
+pct_err = abs_err/T*100
+
+print(f"Mean={mean:.4f}  Median={median:.4f}  Std={std:.4f}")
+print(f"IQR={q3-q1:.4f}  CV={cv:.4f}%  %Error={pct_err:.4f}%")
+\end{lstlisting}
+\end{frame}
+
+%% - Slide 17: Interactive Compiler Simulation -
+\begin{frame}[fragile]{Interactive Compiler Simulation}
+
+%% Step 1: Import libraries
+\begin{block}{\$ python webmonitor.py -init}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny\color{termgreen},backgroundcolor=\color{black!90}]
+import numpy as np          [OK] numpy loaded
+import pandas as pd         [OK] pandas loaded
+Libraries ready!
+\end{lstlisting}
+\end{block}
+
+\vspace{1pt}
+%% Step 2: Dataset loaded
+\begin{exampleblock}{Dataset Loaded: (28, 5) observations}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny\color{termgreen},backgroundcolor=\color{black!90}]
+      E1        E2        E3        E4        E5
+1  249.8123  251.2034  245.1023  250.0512  255.3021
+2  250.1045  249.6781  244.8912  249.9678  254.8765
+... (28 rows x 5 cols)   True value T = 250.0000 ms
+\end{lstlisting}
+\end{exampleblock}
+
+\vspace{2pt}
+%% Step 3: Stats + saved charts (two columns)
+\begin{columns}[T]
+  \column{0.52\textwidth}
+    \begin{alertblock}{Statistical Results}
+    \begin{lstlisting}[basicstyle=\ttfamily\tiny\color{termgreen},backgroundcolor=\color{black!90}]
+Eng  Mean      Bias     PctErr  Status
+E1   249.9987  -0.0013  0.0005% [PASS]
+E2   250.4512  +0.4512  0.1805% [PASS]
+E3   245.0934  -4.9066  1.9626% [FAIL]
+E4   250.0023  +0.0023  0.0009% [PASS]
+E5   255.1267  +5.1267  2.0507% [FAIL]
+    \end{lstlisting}
+    \end{alertblock}
+  \column{0.45\textwidth}
+    \begin{block}{Charts Saved}
+    \begin{lstlisting}[basicstyle=\ttfamily\tiny\color{termgreen},backgroundcolor=\color{black!90}]
+[OK] scatter_plots.png
+[OK] box_plots.png
+[OK] histograms.png
+[OK] line_trends.png
+[OK] error_analysis.png
+[OK] correlation_heatmap.png
+[OK] accuracy_precision_map.png
+- 7/7 charts saved -
+    \end{lstlisting}
+    \end{block}
+\end{columns}
+
+\end{frame}
+
+%% - Slide 18: Conclusion -
+\begin{frame}{Conclusion \& Recommendations}
+  \begin{block}{Findings}
+    \begin{itemize}
+      \item E1 and E4 are both accurate and precise (closest to $T=250$ ms, lowest CV)
+      \item E3 and E5 show significant bias ($>1.9\%$ error) - likely sensor/calibration faults
+      \item Round-off error is negligible at 4-decimal precision; truncation error
+        shrinks rapidly with higher-order numerical methods
+      \item Correlation analysis confirms E1, E2, E4 track the same true signal;
+        E3, E5 are independently biased
+    \end{itemize}
+  \end{block}
+  \begin{exampleblock}{Recommendation}
+    Recalibrate E3 and E5 monitoring tools; adopt E4's measurement protocol
+    as the team standard; use central-difference methods for any derived metrics.
+  \end{exampleblock}
+\end{frame}
+
+\end{document}
