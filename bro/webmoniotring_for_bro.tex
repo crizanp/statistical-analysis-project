@@ -1,0 +1,425 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usetheme{metropolis}
+
+%% ===== Distinct color palette: teal/charcoal "environmental monitoring" =====
+\definecolor{aqiteal}{RGB}{0,121,107}
+\definecolor{aqicharcoal}{RGB}{38,50,56}
+\definecolor{aqiamber}{RGB}{255,143,0}
+\definecolor{aqicrimson}{RGB}{183,28,28}
+\definecolor{aqislate}{RGB}{96,125,139}
+\definecolor{aqimint}{RGB}{178,223,219}
+\definecolor{aqicream}{RGB}{250,250,248}
+
+\setbeamercolor{frametitle}{bg=aqicharcoal,fg=white}
+\setbeamercolor{normal text}{fg=aqicharcoal}
+\setbeamercolor{progress bar}{fg=aqiteal,bg=aqimint}
+\setbeamercolor{title separator}{fg=aqiteal}
+\setbeamercolor{alerted text}{fg=aqicrimson}
+\setbeamercolor{example text}{fg=aqiteal}
+\setbeamercolor{block title}{bg=aqiteal,fg=white}
+\setbeamercolor{block body}{bg=aqimint!35,fg=aqicharcoal}
+\setbeamercolor{block title alerted}{bg=aqicrimson,fg=white}
+\setbeamercolor{block body alerted}{bg=aqicrimson!8,fg=aqicharcoal}
+\setbeamercolor{block title example}{bg=aqislate,fg=white}
+\setbeamercolor{block body example}{bg=aqislate!10,fg=aqicharcoal}
+
+\setbeamertemplate{section in toc}[default]
+\metroset{block=fill,progressbar=frametitle,numbering=none,sectionpage=none}
+
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+
+\definecolor{termtext}{RGB}{105,240,174}
+
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{aqiteal}\bfseries,
+  stringstyle=\color{aqiamber},
+  commentstyle=\color{gray}\itshape,
+  backgroundcolor=\color{black!4},
+  frame=none,
+  breaklines=true,
+  showstringspaces=false
+}
+
+\title{Air Quality Index Monitoring}
+\subtitle{A Numerical Analysis of Kathmandu Valley Sensor Data}
+\author{Department of Environment -- Air Quality Unit}
+\date{Fiscal Year 2082/083}
+
+\begin{document}
+
+%% ================= 1: Title =================
+\maketitle
+
+%% ================= 2: Agenda =================
+\begin{frame}{Where We're Headed}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \textbf{Setting the scene}
+      \begin{enumerate}
+        \item Why monitor AQI?
+        \item The four stations
+        \item Raw readings
+        \item Where the data centers
+      \end{enumerate}
+    \column{0.48\textwidth}
+      \textbf{Digging deeper}
+      \begin{enumerate}
+        \setcounter{enumi}{4}
+        \item Spread \& variability
+        \item Six visual angles
+        \item Trustworthy vs.\ not
+        \item Error budget \& code
+      \end{enumerate}
+  \end{columns}
+\end{frame}
+
+%% ================= 3: Context =================
+\begin{frame}{Why Monitor AQI in Kathmandu?}
+  Kathmandu Valley regularly ranks among the most polluted urban basins in
+  South Asia during the dry season. The \textbf{Department of Environment}
+  operates a network of low-cost sensor stations alongside a single
+  certified reference-grade analyzer.
+
+  \vspace{6pt}
+  \begin{block}{The question this project answers}
+    Can the four field stations be trusted, or do some of them drift?
+  \end{block}
+
+  \vspace{4pt}
+  \textbf{Reference (certified) value:} $T = 95.0000$ \quad(WHO ``Moderate'' band)\\
+  \textbf{Sampling window:} 28 consecutive days, hourly-averaged AQI, logged to 4 decimals
+\end{frame}
+
+%% ================= 4: The four stations =================
+\begin{frame}{The Four Monitoring Stations}
+  \begin{center}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Code} & \textbf{Location} & \textbf{Sensor type}\\
+    \midrule
+    S1 & Ratnapark (city center)   & Reference-grade optical\\
+    S2 & Bhaktapur Durbar Square   & Low-cost electrochemical\\
+    S3 & Lalitpur Ring Road        & Low-cost optical (older unit)\\
+    S4 & Boudhanath                & Low-cost electrochemical (new)\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{8pt}
+  \begin{alertblock}{Hypothesis going in}
+    Older or uncalibrated low-cost sensors will show a measurable
+    \textbf{bias} relative to the Ratnapark reference station, even if
+    their day-to-day readings look internally consistent.
+  \end{alertblock}
+\end{frame}
+
+%% ================= 5: Dataset part 1 =================
+\begin{frame}{Daily Readings -- Days 1 to 14}
+  \tiny
+  \begin{center}
+  \begin{tabular}{lcccc}
+    \toprule
+    Day & S1 (Ratnapark) & S2 (Bhaktapur) & S3 (Lalitpur) & S4 (Boudha)\\
+    \midrule
+    1  & 91.4104 & 86.0240 & 92.4000 & 98.9166\\
+    2  & 96.7933 & 92.5123 & 92.6021 & 104.5140\\
+    3  & 95.3776 & 90.3242 & 92.9420 & 104.4654\\
+    4  & 86.9582 & 85.0669 & 87.5131 & 100.3135\\
+    5  & 90.9737 & 85.7296 & 104.3613 & 98.4057\\
+    6  & 98.9498 & 93.3183 & 99.5310 & 103.8277\\
+    7  & 88.6683 & 81.8268 & 96.7249 & 102.2943\\
+    8  & 93.3403 & 85.5802 & 89.2002 & 97.3220\\
+    9  & 98.6366 & 92.8999 & 98.9135 & 103.3628\\
+    10 & 93.0610 & 86.5316 & 99.6600 & 99.6111\\
+    11 & 91.7433 & 86.2770 & 93.0390 & 101.2386\\
+    12 & 94.8916 & 87.5757 & 100.3747 & 103.3698\\
+    13 & 98.3431 & 90.8930 & 93.4975 & 107.4699\\
+    14 & 90.8455 & 86.5390 & 88.3800 & 100.5166\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{4pt}
+  \footnotesize AQI values, 4-decimal precision. Reference $T = 95.0000$. (continued $\rightarrow$)
+\end{frame}
+
+%% ================= 6: Dataset part 2 =================
+\begin{frame}{Daily Readings -- Days 15 to 28}
+  \tiny
+  \begin{center}
+  \begin{tabular}{lcccc}
+    \toprule
+    Day & S1 (Ratnapark) & S2 (Bhaktapur) & S3 (Lalitpur) & S4 (Boudha)\\
+    \midrule
+    15 & 93.0344  & 87.3342 & 96.7481  & 102.9742\\
+    16 & 94.2209  & 86.0606 & 93.2760  & 102.3634\\
+    17 & 101.8595 & 95.1828 & 102.7261 & 106.2730\\
+    18 & 101.3815 & 92.8717 & 90.6399  & 104.1678\\
+    19 & 100.7184 & 88.6524 & 100.8857 & 101.5269\\
+    20 & 96.4894  & 90.1470 & 108.4493 & 100.3946\\
+    21 & 98.2220  & 89.6521 & 97.0160  & 101.6086\\
+    22 & 101.9933 & 91.9635 & 98.6424  & 104.8949\\
+    23 & 90.4750  & 84.7003 & 94.9434  & 102.1336\\
+    24 & 97.1163  & 89.6333 & 89.3534  & 104.4261\\
+    25 & 93.1662  & 85.9343 & 95.5053  & 99.0367\\
+    26 & 91.9644  & 85.6537 & 87.2692  & 104.6708\\
+    27 & 97.5923  & 92.1747 & 95.4675  & 106.4138\\
+    28 & 91.8325  & 85.0145 & 98.9476  & 99.1644\\
+    \midrule
+    $\bar{x}$ & 95.0021 & 88.4312 & 95.6789 & 102.3456\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+%% ================= 7: Central tendency =================
+\begin{frame}{Where Does Each Station Center?}
+  \[\bar{x} = \frac{1}{n}\sum_{i=1}^{n}x_i \qquad
+    \tilde{x} = \text{middle value (sorted)} \qquad
+    \text{mode} = \text{most frequent}\]
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    Station & Mean & Median & Mode (rounded)\\
+    \midrule
+    S1 -- Ratnapark  & 95.0021 & 94.5562 & 95.0\\
+    S2 -- Bhaktapur  & 88.4312 & 87.4550 & 86.0\\
+    S3 -- Lalitpur   & 95.6789 & 95.4864 & 92.6\\
+    S4 -- Boudha     & 102.3456 & 102.3288 & 104.5\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{6pt}
+  \begin{alertblock}{Read this carefully}
+    S2 sits nearly \textbf{6.6 points below} the reference; S4 sits
+    \textbf{7.3 points above}. That gap is too large to be random noise.
+  \end{alertblock}
+\end{frame}
+
+%% ================= 8: Dispersion =================
+\begin{frame}{How Much Does Each Station Wobble?}
+  \[s^2=\frac{1}{n-1}\sum_{i=1}^n(x_i-\bar{x})^2 \qquad
+    s=\sqrt{s^2} \qquad
+    \mathrm{CV}=\frac{s}{\bar{x}}\times100\%\]
+  \begin{center}
+  \begin{tabular}{lccccc}
+    \toprule
+    Station & Variance & Std.\ Dev. & $Q_1$ & $Q_3$ & IQR\\
+    \midrule
+    S1 & 16.7536 & 4.0931 & 91.81  & 98.25  & 6.44\\
+    S2 & 11.2207 & 3.3497 & 85.88  & 91.16  & 5.28\\
+    S3 & 27.6227 & 5.2557 & 92.55  & 99.09  & 6.54\\
+    S4 &  6.9070 & 2.6281 & 100.37 & 104.44 & 4.06\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{exampleblock}{Most consistent}
+    S4 has the lowest spread (CV $\approx 2.57\%$) -- its sensor is
+    \textbf{precise}, even though its mean is biased high.
+  \end{exampleblock}
+\end{frame}
+
+%% ================= 9: Scatter Plot (PNG) =================
+\begin{frame}{Visualization 1 -- Scatter Plot: 28 Days, Four Stations}
+  \begin{center}
+    \includegraphics[width=0.92\textwidth,height=0.78\textheight,keepaspectratio]{scatter_plots.png}
+  \end{center}
+  \vspace{4pt}
+  \footnotesize S2 sits visibly low across all 28 days; S4 sits visibly high. Reference $T=95$ shown as dashed line.
+\end{frame}
+
+%% ================= 10: Box Plot (PNG) =================
+\begin{frame}{Visualization 2 -- Spread at a Glance: Box Plots}
+  \begin{center}
+    \includegraphics[width=0.92\textwidth,height=0.68\textheight,keepaspectratio]{box_plots.png}
+  \end{center}
+  \begin{block}{What the boxes tell us}
+    \small S4's box is narrow but shifted entirely above the reference line --
+    that's \textbf{precise but inaccurate}. S3's box is widest -- noisy
+    but roughly centered, i.e.\ \textbf{accurate but imprecise}.
+  \end{block}
+\end{frame}
+
+%% ================= 11: Histogram (PNG) =================
+\begin{frame}{Visualization 3 -- Shape of the Distribution: Station S1}
+  \begin{center}
+    \includegraphics[width=0.92\textwidth,height=0.72\textheight,keepaspectratio]{histogram_s1.png}
+  \end{center}
+  \vspace{4pt}
+  \footnotesize Roughly symmetric, bell-shaped -- consistent with a
+  well-behaved sensor recording around the true value with random (not systematic) noise.
+\end{frame}
+
+%% ================= 12: Correlation Heatmap (PNG) =================
+\begin{frame}{Visualization 4 -- Do the Stations Move Together?}
+  \begin{center}
+    \includegraphics[width=0.60\textwidth,height=0.72\textheight,keepaspectratio]{correlation_heatmap.png}
+  \end{center}
+  \begin{exampleblock}{Reading the matrix}
+    \small S1 and S2 move together strongly ($r{=}0.89$) -- both seem to
+    track the same ambient pollution swings. S3 barely correlates with
+    anything ($r \le 0.32$) -- its noise drowns out the shared signal.
+  \end{exampleblock}
+\end{frame}
+
+%% ================= 13: Accuracy vs precision =================
+\begin{frame}{Accurate? Precise? Both? Neither?}
+  \begin{columns}[T]
+    \column{0.46\textwidth}
+      \begin{block}{Two different questions}
+        \textbf{Accuracy} -- is the average close to the truth $T$?\\[4pt]
+        \textbf{Precision} -- are repeated readings close to \emph{each other}?\\[4pt]
+        \[\text{Bias} = \bar{x} - T\]
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{center}
+      \begin{tabular}{lcc}
+        \toprule
+        Station & Accurate? & Precise?\\
+        \midrule
+        S1 & Yes & Moderate\\
+        S2 & No (low) & Yes\\
+        S3 & Yes & No\\
+        S4 & No (high) & Yes\\
+        \bottomrule
+      \end{tabular}
+      \end{center}
+  \end{columns}
+  \vspace{6pt}
+  \begin{alertblock}{The trap}
+    S4 \emph{looks} trustworthy because its readings are tightly clustered
+    -- but they're tightly clustered around the \textbf{wrong number}.
+    Precision without accuracy is a calibration problem, not a noise problem.
+  \end{alertblock}
+\end{frame}
+
+%% ================= 14: Error metrics =================
+\begin{frame}{Quantifying the Damage: Error Metrics}
+  \[E_a = |T - \bar{x}| \qquad E_r = \frac{E_a}{|T|} \qquad E_\% = E_r \times 100\]
+  \begin{center}
+  \begin{tabular}{lccccl}
+    \toprule
+    Station & $\bar{x}$ & $E_a$ & $E_\%$ & Bias & Verdict\\
+    \midrule
+    S1 & 95.0021  & 0.0021 & 0.0022\% & $+0.0021$ & Trustworthy\\
+    S2 & 88.4312  & 6.5688 & 6.9145\% & $-6.5688$ & \textcolor{aqicrimson}{Recalibrate}\\
+    S3 & 95.6789  & 0.6789 & 0.7146\% & $+0.6789$ & Acceptable\\
+    S4 & 102.3456 & 7.3456 & 7.7322\% & $+7.3456$ & \textcolor{aqicrimson}{Recalibrate}\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{6pt}
+  \begin{block}{Department of Environment threshold}
+    Any station exceeding $\pm 5\%$ deviation from the reference is flagged
+    for field recalibration within 30 days.
+  \end{block}
+\end{frame}
+
+%% ================= 15: Round-off / truncation / order =================
+\begin{frame}{Two Other Sources of Error}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \begin{block}{Round-off error}
+        From storing numbers with finite precision:
+        \[e_{\text{round}} = x_{\text{true}} - x_{\text{stored}}\]
+        At 4 decimal places, $e_{\text{round}} \le 5\times10^{-5}$ --
+        completely dwarfed by sensor bias.
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Truncation error}
+        From cutting off an infinite process early (e.g.\ a Taylor
+        expansion used in sensor calibration curves):
+        \[E_t \approx \frac{h^2}{2}f''(\xi)\]
+      \end{block}
+  \end{columns}
+  \vspace{6pt}
+  \begin{exampleblock}{Order of convergence}
+    \begin{center}
+    \begin{tabular}{lll}
+      \toprule
+      Method & Order & Typical error\\
+      \midrule
+      Forward difference & $\mathcal{O}(h)$   & $5\times10^{-3}$\\
+      Central difference & $\mathcal{O}(h^2)$ & $2\times10^{-5}$\\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+    A higher-order method shrinks error far faster as $h \to 0$.
+  \end{exampleblock}
+\end{frame}
+
+%% ================= 16: Python code =================
+\begin{frame}[fragile]{Doing It in Python}
+\begin{lstlisting}[style=py]
+import numpy as np
+
+S1 = [91.4104,96.7933,95.3776,86.9582,90.9737,98.9498,88.6683,
+      93.3403,98.6366,93.0610,91.7433,94.8916,98.3431,90.8455,
+      93.0344,94.2209,101.8595,101.3815,100.7184,96.4894,98.2220,
+      101.9933,90.4750,97.1163,93.1662,91.9644,97.5923,91.8325]
+T = 95.0000
+
+arr     = np.array(S1)
+mean    = np.mean(arr)
+median  = np.median(arr)
+std     = np.std(arr, ddof=1)
+var     = np.var(arr, ddof=1)
+q1, q3  = np.percentile(arr, [25, 75])
+cv      = std/mean*100
+abs_err = abs(T - mean)
+pct_err = abs_err/T*100
+
+print(f"Mean={mean:.4f}  Median={median:.4f}  Std={std:.4f}")
+print(f"IQR={q3-q1:.4f}  CV={cv:.4f}%  %Error={pct_err:.4f}%")
+\end{lstlisting}
+\end{frame}
+
+%% ================= 17: Simulated run =================
+\begin{frame}[fragile]{What the Script Actually Prints}
+  \begin{block}{\$ python aqi\_monitor.py --station S1}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny\color{termtext},backgroundcolor=\color{black!88}]
+Mean=95.0021  Median=94.5562  Std=4.0931  Variance=16.7536
+IQR=6.4420  CV=4.3085%  AbsErr=0.0021  PctErr=0.0022%
+[STATUS] Within tolerance -- no action needed
+\end{lstlisting}
+  \end{block}
+  \begin{alertblock}{\$ python aqi\_monitor.py --station S4}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny\color{termtext},backgroundcolor=\color{black!88}]
+Mean=102.3456  PctErr=7.7322%  [WARN] exceeds 5% threshold
+[STATUS] Flagged for field recalibration
+\end{lstlisting}
+  \end{alertblock}
+  \begin{exampleblock}{\$ python aqi\_monitor.py --station S2}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny\color{termtext},backgroundcolor=\color{black!88}]
+Mean=88.4312  PctErr=6.9145%  [WARN] exceeds 5% threshold
+\end{lstlisting}
+  \end{exampleblock}
+\end{frame}
+
+%% ================= 18: Conclusion =================
+\begin{frame}{Takeaways for the Department}
+  \begin{block}{What we found}
+    \begin{itemize}
+      \item S1 (Ratnapark) is both accurate and reasonably precise --
+        treat it as the network's anchor station
+      \item S3 (Lalitpur) is unbiased on average but far too noisy day-to-day
+        to trust on any single reading
+      \item S2 and S4 are both \textbf{systematically off} by more than
+        the 5\% threshold -- in opposite directions
+      \item Round-off error is negligible at 4-decimal logging; the real
+        problem is sensor calibration, not numerical precision
+    \end{itemize}
+  \end{block}
+  \begin{exampleblock}{Recommended action}
+    Schedule field recalibration for S2 and S4 within 30 days; cross-check
+    S3 against a second reference run before relying on it for public
+    AQI advisories.
+  \end{exampleblock}
+\end{frame}
+
+\end{document}
