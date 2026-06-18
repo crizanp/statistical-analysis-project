@@ -1,0 +1,368 @@
+\documentclass[aspectratio=169]{beamer}
+
+% ---------- packages (no special fonts, defaults only) ----------
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+
+% ---------- custom colour palette (matches the figures) ----------
+\definecolor{navy}{HTML}{2C5F8A}
+\definecolor{amber}{HTML}{E8A33D}
+\definecolor{teal}{HTML}{3F9C81}
+\definecolor{terracotta}{HTML}{C1502E}
+\definecolor{lightgray}{HTML}{F4F6F8}
+\definecolor{darktext}{HTML}{222222}
+
+% ---------- simple, clean theme ----------
+\usetheme{default}
+\usecolortheme{default}
+
+\setbeamercolor{normal text}{fg=darktext,bg=white}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=white,bg=navy}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{section in toc}{fg=navy}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=darktext,bg=lightgray}
+\setbeamercolor{alerted text}{fg=terracotta}
+\setbeamercolor{itemize item}{fg=amber}
+\setbeamercolor{itemize subitem}{fg=teal}
+\setbeamercolor{footline}{fg=navy}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamertemplate{itemize subitem}{--}
+\setbeamerfont{frametitle}{series=\bfseries}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.2ex,leftskip=1em,rightskip=1em]{footline}%
+    \footnotesize Numerical Analysis -- Project Work 1 \hfill Odin Mortgage Funnel Analysis \hfill \insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}}%
+}
+
+\graphicspath{{figures/}}
+
+\title{\textbf{Project Work 1: Statistical Analysis of an Engineering Experiment}}
+\subtitle{Mortgage Application Funnel Analysis -- Odin Mortgage}
+\author{Your Name}
+\institute{Numerical Analysis (Ex802-Co4) \\ Your College / Department}
+\date{2083}
+
+\begin{document}
+
+% ================= SLIDE 1 =================
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[navy] (current page.north west) rectangle ([yshift=-3.0cm]current page.north east);
+    \fill[amber] (current page.north west) rectangle ([yshift=-0.12cm]current page.north east);
+    \fill[terracotta] (current page.south west) rectangle ([yshift=0.35cm]current page.south east);
+  \end{tikzpicture}
+
+  \vspace{0.55cm}
+  {\centering\color{white}\Large\textbf{Project Work 1}\\[2pt]
+   \color{white}\textbf{\large Statistical Analysis of an Engineering Experiment}\par}
+
+  \vspace{1.6cm}
+  \begin{center}
+    {\large\textbf{Mortgage Application Funnel Analysis}}\\[2pt]
+    {\large \textit{Odin Mortgage}}
+
+    \vspace{1.0cm}
+    \begin{tabular}{rl}
+      \textbf{Subject:} & Numerical Analysis (Ex802-Co4) \\
+      \textbf{Submitted by:} & Your Name \\
+      \textbf{Institute:} & Your College / Department \\
+      \textbf{Year:} & 2083 \\
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+% ================= SLIDE 2 =================
+\begin{frame}{Contents}
+  \tableofcontents
+\end{frame}
+
+\section{Introduction}
+
+% ================= SLIDE 3 =================
+\begin{frame}{Introduction: Odin Mortgage Funnel}
+  \begin{itemize}
+    \item \textbf{Odin Mortgage} processes loan applications through a multi-stage \textbf{funnel}: Application $\rightarrow$ Document Submission $\rightarrow$ \textbf{Document Verification} $\rightarrow$ Underwriting $\rightarrow$ Approval.
+    \item This project studies the \textbf{Document Verification} stage, where loan files are checked for completeness and accuracy before underwriting.
+    \item Company \textbf{Service Level Agreement (SLA)}: this stage should take \textbf{24 hours}. This is treated as the \alert{true / exact value} for our analysis.
+    \item Goal: apply numerical/statistical tools to real process data and judge data quality (accuracy and precision).
+  \end{itemize}
+\end{frame}
+
+% ================= NEW SLIDE: Funnel diagram =================
+\begin{frame}{The Mortgage Application Funnel}
+  \centering
+  \includegraphics[width=0.62\textwidth]{funnel_diagram.png}
+\end{frame}
+
+\section{Experiment Design}
+
+% ================= SLIDE: Experiment Design =================
+\begin{frame}{Experiment Design}
+  \begin{block}{Setup}
+    Four process engineers (A, B, C, D) independently timed the Document
+    Verification stage for $10$ loan files each, using their own
+    timing method.
+  \end{block}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Variable measured: \textbf{Verification time (hours)}
+    \item Number of trials per engineer: $n = 10$
+    \item Reference (true) value: $24$ hours (company SLA)
+    \item Purpose: compare the four engineers' data using descriptive
+          statistics, and decide which engineer's measurements are
+          \textbf{accurate}, \textbf{precise}, both, or neither.
+  \end{itemize}
+\end{frame}
+
+% ================= NEW SLIDE: Methodology & Tools =================
+\begin{frame}{Methodology \& Tools Used}
+  \begin{itemize}
+    \item All computations performed in \textbf{Python} (could equally be done in MATLAB / R / SPSS).
+    \item \textbf{NumPy} \& \textbf{Pandas} -- data handling, mean, median, standard deviation.
+    \item \textbf{SciPy (stats)} -- mode, $t$-distribution for confidence intervals.
+    \item \textbf{Matplotlib} -- scatter plot, box plot, histograms, all figures.
+  \end{itemize}
+  \vspace{0.3cm}
+  \begin{block}{Workflow}
+    Generate data $\rightarrow$ compute descriptive statistics $\rightarrow$ visualise
+    (scatter / box plot) $\rightarrow$ assess accuracy \& precision $\rightarrow$
+    apply an additional statistical method.
+  \end{block}
+\end{frame}
+
+\section{Dataset}
+
+% ================= SLIDE 5 =================
+\begin{frame}{Raw Dataset: Verification Time (hours)}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Trial} & \textbf{Engineer A} & \textbf{Engineer B} & \textbf{Engineer C} & \textbf{Engineer D} \\
+    \midrule
+    1  & 24.34 & 30.30 & 23.17 & 37.48 \\
+    2  & 23.27 & 30.22 & 21.48 & 28.82 \\
+    3  & 24.70 & 29.65 & 27.96 & 28.46 \\
+    4  & 24.85 & 30.50 & 23.27 & 27.43 \\
+    5  & 22.54 & 29.97 & 22.34 & 32.29 \\
+    6  & 23.06 & 28.91 & 22.60 & 34.04 \\
+    7  & 24.20 & 29.90 & 25.61 & 29.81 \\
+    8  & 23.85 & 28.83 & 25.04 & 27.34 \\
+    9  & 24.09 & 30.30 & 25.20 & 27.40 \\
+    10 & 23.42 & 29.56 & 25.26 & 32.41 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4cm}
+  \normalsize
+  Reference (true) value $=$ \textbf{24.00 hours}
+  \end{center}
+\end{frame}
+
+\section{Central Tendency}
+
+% ================= SLIDE 6 =================
+\begin{frame}{Mean, Median and Mode -- Formulas}
+  \begin{block}{Mean}
+    \[ \bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i \]
+  \end{block}
+  \begin{block}{Median}
+    Middle value of the data when arranged in ascending order
+    (average of two middle values if $n$ is even).
+  \end{block}
+  \begin{block}{Mode}
+    The most frequently occurring value. For continuous timing data,
+    values are rounded to the nearest hour before finding repeats.
+  \end{block}
+\end{frame}
+
+% ================= SLIDE 7 =================
+\begin{frame}{Results: Mean, Median, Mode}
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Engineer} & \textbf{Mean} & \textbf{Median} & \textbf{Mode} & \textbf{Bias (Mean $-$ True)} \\
+    \midrule
+    A & 23.83 & 23.97 & 23.0 & $-0.17$ \\
+    B & 29.81 & 29.94 & 30.0 & $+5.81$ \\
+    C & 24.19 & 24.16 & 23.0 & $+0.19$ \\
+    D & 30.55 & 29.32 & 27.0 & $+6.55$ \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.4cm}
+
+  \begin{itemize}
+    \item Engineers \textbf{A} and \textbf{C} have means very close to the true value (24 h) $\Rightarrow$ low bias.
+    \item Engineers \textbf{B} and \textbf{D} show a clear positive bias.
+  \end{itemize}
+\end{frame}
+
+\section{Dispersion}
+
+% ================= SLIDE 8 =================
+\begin{frame}{Standard Deviation \& Coefficient of Variation}
+  \begin{block}{Sample Standard Deviation}
+    \[ s = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2} \]
+  \end{block}
+  \begin{block}{Coefficient of Variation (CV)}
+    \[ CV(\%) = \frac{s}{\bar{x}} \times 100 \]
+  \end{block}
+  \begin{itemize}
+    \item Standard deviation measures the \textbf{spread} of repeated measurements.
+    \item A \textbf{small} $s$ means the data is tightly clustered $\Rightarrow$ \textbf{precise}.
+  \end{itemize}
+\end{frame}
+
+% ================= SLIDE 9 =================
+\begin{frame}{Results: Standard Deviation \& CV}
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Engineer} & \textbf{Std. Dev. (h)} & \textbf{CV (\%)} & \textbf{Spread} \\
+    \midrule
+    A & 0.75 & 3.15  & Low \\
+    B & 0.58 & 1.95  & Low \\
+    C & 1.95 & 8.06  & Moderate \\
+    D & 3.41 & 11.16 & High \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.4cm}
+  \begin{itemize}
+    \item Engineers \textbf{A} and \textbf{B} have the smallest standard deviation $\Rightarrow$ most \textbf{precise}.
+    \item Engineer \textbf{D} has the largest spread $\Rightarrow$ least \textbf{precise}.
+  \end{itemize}
+\end{frame}
+
+\section{Visualisation}
+
+% ================= SLIDE 10 =================
+\begin{frame}{Scatter Plot of the Four Datasets}
+  \centering
+  \includegraphics[width=0.85\textwidth]{scatter_plot.png}
+\end{frame}
+
+% ================= SLIDE 11 =================
+\begin{frame}{Box Plot of the Four Datasets}
+  \centering
+  \includegraphics[width=0.85\textwidth]{box_plot.png}
+\end{frame}
+
+\section{Accuracy and Precision}
+
+% ================= SLIDE 12 =================
+\begin{frame}{Accuracy vs Precision}
+  \begin{columns}
+    \column{0.45\textwidth}
+    \begin{itemize}
+      \item \textbf{Accuracy}: how close the mean of the data is to the true value.
+      \item \textbf{Precision}: how close repeated measurements are to \emph{each other} (low spread).
+      \item Data can be accurate, precise, both, or neither -- the classic ``target'' analogy.
+    \end{itemize}
+    \column{0.55\textwidth}
+    \includegraphics[width=\textwidth]{accuracy_precision_target.png}
+  \end{columns}
+\end{frame}
+
+% ================= SLIDE 13 =================
+\begin{frame}{Accuracy / Precision Analysis (Question c)}
+  \centering
+  \small
+  \begin{tabular}{lccl}
+    \toprule
+    \textbf{Engineer} & \textbf{Mean (h)} & \textbf{Std Dev (h)} & \textbf{Classification} \\
+    \midrule
+    A & 23.83 & 0.75 & Accurate \textbf{and} Precise \\
+    B & 29.81 & 0.58 & Precise, \textbf{not} Accurate \\
+    C & 24.19 & 1.95 & Accurate, \textbf{not} Precise \\
+    D & 30.55 & 3.41 & Neither Accurate nor Precise \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.4cm}
+  \begin{itemize}
+    \item \textbf{Accurate but not precise:} Engineer C
+    \item \textbf{Accurate and precise:} Engineer A
+  \end{itemize}
+\end{frame}
+
+\section{Further Analysis}
+
+% ================= SLIDE 14 =================
+\begin{frame}{Additional Statistical Method: Confidence Interval}
+  \begin{block}{95\% Confidence Interval for the Mean}
+    \[ \bar{x} \pm t_{0.025,\,n-1}\,\frac{s}{\sqrt{n}} \]
+  \end{block}
+  \begin{itemize}
+    \item Gives a range that is likely to contain the true population mean.
+    \item A \textbf{narrow} interval indicates more reliable (precise) data.
+    \item Used here as an extra check beyond mean/median/mode/std.\ dev.
+  \end{itemize}
+\end{frame}
+
+% ================= SLIDE 15 =================
+\begin{frame}{Results: 95\% Confidence Intervals}
+  \begin{columns}
+    \column{0.42\textwidth}
+    \footnotesize
+    \begin{tabular}{lcc}
+      \toprule
+      \textbf{Eng.} & \textbf{CI Lower} & \textbf{CI Upper} \\
+      \midrule
+      A & 23.30 & 24.37 \\
+      B & 29.40 & 30.23 \\
+      C & 22.80 & 25.59 \\
+      D & 28.11 & 32.99 \\
+      \bottomrule
+    \end{tabular}
+    \column{0.58\textwidth}
+    \includegraphics[width=\textwidth]{ci_plot.png}
+  \end{columns}
+\end{frame}
+
+% ================= NEW SLIDE: IQR outlier detection =================
+\begin{frame}{Second Additional Method: IQR Outlier Detection}
+  \[ IQR = Q_3 - Q_1, \qquad \text{Outlier if } x < Q_1 - 1.5\,IQR \ \text{or}\ x > Q_3 + 1.5\,IQR \]
+  \centering
+  \includegraphics[width=0.95\textwidth]{histogram_outliers.png}
+
+  \footnotesize No data points fall outside the IQR bounds for any engineer (0 outliers each) -- the datasets are clean, with no extreme measurement errors.
+\end{frame}
+
+% ================= NEW SLIDE: Limitations =================
+\begin{frame}{Limitations \& Future Work}
+  \begin{itemize}
+    \item Sample size is small ($n = 10$ per engineer); a larger sample would give more reliable estimates.
+    \item Data is simulated for this project work; real Odin Mortgage funnel logs should be used for production decisions.
+    \item The ``true value'' is taken as the company SLA (24 h) -- in practice this should be verified against historical audited data.
+    \item \textbf{Future work:} repeat the analysis with live funnel data, and apply hypothesis testing (e.g.\ ANOVA) to confirm differences between engineers.
+  \end{itemize}
+\end{frame}
+
+\section{Conclusion}
+
+% ================= SLIDE 16 =================
+\begin{frame}{Conclusion}
+  \begin{itemize}
+    \item Mean, median, mode, and standard deviation summarise the verification-time data for all four engineers.
+    \item Scatter and box plots visually confirm the spread and bias seen in the numbers.
+    \item \textbf{Engineer A} is both accurate and precise; \textbf{Engineer C} is accurate but not precise; \textbf{Engineer B} is precise but biased; \textbf{Engineer D} is neither.
+    \item Confidence intervals confirm that Engineer A's process is the most reliable against the 24-hour SLA.
+    \item \textbf{Recommendation:} Odin Mortgage should adopt Engineer A's measurement / timing method as the process standard.
+  \end{itemize}
+  \vspace{0.5cm}
+  \centering
+  \textbf{\large Thank You}
+\end{frame}
+
+\end{document}
